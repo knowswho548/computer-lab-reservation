@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computer Laboratory Reservation System — UCU CPE 313</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- ==================== HEADER & ROLE-BASED ACCESS SWITCHER ==================== -->
+    <header class="bg-emerald-950 text-white shadow-md sticky top-0 z-30 border-b border-emerald-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row justify-between items-center gap-4">
+            <!-- Institutional Title -->
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-700 p-2.5 rounded-xl shadow-inner text-amber-300">
+                    <i class="fa-solid fa-desktop text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight">Computer Laboratory Reservation System</h1>
+                    <p class="text-xs text-emerald-200">Urdaneta City University &bull; BS Computer Engineering &bull; CPE 313 Final Project Prototype</p>
+                </div>
+            </div>
+
+            <!-- Role Switcher & Main View Tabs -->
+            <div class="flex flex-wrap items-center justify-center gap-3">
+                <!-- Security Role Switcher (Demonstrates Role-Based Access Control) -->
+                <!-- Navigation Tabs -->
+                <nav class="flex items-center bg-slate-900/70 p-1 rounded-xl text-xs sm:text-sm">
+                    <button id="tab-prototype" onclick="switchTab('prototype')" class="px-3.5 py-1.5 rounded-lg font-bold bg-emerald-600 text-white shadow transition">
+                        <i class="fa-solid fa-laptop-code mr-1.5"></i>Live Prototype
+                    </button>
+                    
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- ==================== MAIN CONTAINER ==================== -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+        <!-- ========================================================================= -->
+        <!-- VIEW 1: LIVE PROTOTYPE (3 CORE FUNCTIONS + 3NF STORAGE + ROLE SECURITY)   -->
+        <!-- ========================================================================= -->
+        <div id="view-prototype" class="space-y-6 fade-in">
+
+            <!-- Custodian Contact Details (DEMO ONLY) -->
+            <section class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+                <div class="flex items-center gap-3 mb-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center">
+                        <i class="fa-solid fa-address-card"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-extrabold text-slate-900">Custodian Contact Information</h2>
+                        <p class="text-xs text-amber-700 font-semibold">Sample details for demonstration only</p>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                    <a href="https://mail.google.com/mail/?view=cm&fs=1&to=custodian.demo%40gmail.com" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 rounded-xl border border-slate-200 p-3 hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-envelope text-blue-600"></i>
+                        <span><span class="block text-xs text-slate-500">Email (Gmail)</span><strong class="text-slate-800">custodian.demo@gmail.com</strong></span>
+                    </a>
+                    <a href="tel:+639170000000" class="flex items-center gap-3 rounded-xl border border-slate-200 p-3 hover:bg-slate-50 transition">
+                        <i class="fa-solid fa-phone text-emerald-600"></i>
+                        <span><span class="block text-xs text-slate-500">Contact Number (Sample)</span><strong class="text-slate-800">0917 000 0000</strong></span>
+                    </a>
+                </div>
+            </section>
+
+            <!-- Role & Security Status Banner -->
+            <div id="security-banner" class="bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start sm:items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-900" id="security-role-title">Current Session: Instructor Portal</p>
+                        <p class="text-xs text-slate-600" id="security-role-desc">You can submit reservations, track every request under the selected instructor, and reschedule or cancel your requests.</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button onclick="prefillDemoSuccess()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition">
+                        <i class="fa-solid fa-circle-check mr-1"></i>Fill Valid Test Case
+                    </button>
+                    <button onclick="prefillDemoBlocked()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition">
+                        <i class="fa-solid fa-ban mr-1"></i>Fill Conflict Test Case
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3NF Summary Metrics Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-door-open"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-500 uppercase">LABORATORIES (3NF)</p>
+                        <p class="text-2xl font-extrabold text-slate-900" id="stat-labs">4</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-500 uppercase">RESERVATIONS (3NF)</p>
+                        <p class="text-2xl font-extrabold text-slate-900" id="stat-total">0</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-green-100 text-green-700 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-check-double"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-500 uppercase">Approved Slots</p>
+                        <p class="text-2xl font-extrabold text-green-700" id="stat-approved">0</p>
+                    </div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-lg">
+                        <i class="fa-solid fa-hourglass-half"></i>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-bold text-slate-500 uppercase">Pending Custodian Review</p>
+                        <p class="text-2xl font-extrabold text-amber-600" id="stat-pending">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Laboratories Table Cards (Reads from 3NF LABORATORIES table) -->
+            <section>
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+                    <h2 class="text-sm font-extrabold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                        <i class="fa-solid fa-server text-emerald-700"></i> Table: <code class="bg-slate-200 px-1.5 py-0.5 rounded text-emerald-900">LABORATORIES</code> (Click a room to select <code class="text-indigo-700">lab_id</code>)
+                    </h2>
+                    <span class="text-xs text-slate-500">Primary Key: <strong>lab_id</strong></span>
+                </div>
+                <div id="labs-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+            </section>
+
+            <!-- Main Two-Column Prototype Workspace -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- LEFT: FUNCTION 1 & FUNCTION 2 (Booking Input + Validation Engine) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="bg-slate-900 text-white px-5 py-4">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold uppercase tracking-wider bg-emerald-600 px-2.5 py-0.5 rounded-full">Function 1 &amp; 2</span>
+                            <span class="text-[11px] text-slate-300 font-mono">INSERT INTO RESERVATIONS</span>
+                        </div>
+                        <h3 class="text-base font-bold mt-2">Submit Reservation &amp; Run Conflict Check</h3>
+                    </div>
+
+                    <!-- Explicit Validation Rule Callout (Required by Section 4 of CPE 313 Guide) -->
+                    <div class="bg-indigo-50 border-b border-indigo-100 px-5 py-3 text-xs text-indigo-950">
+                        <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-indigo-600"></i> Active Validation Rules:</p>
+                        <ul class="list-disc pl-5 mt-1 space-y-0.5 text-indigo-900">
+                            <li><strong>Time Order Rule:</strong> <code class="font-mono">end_time</code> must be strictly later than <code class="font-mono">start_time</code>.</li>
+                            <li><strong>Anti-Double-Booking Rule:</strong> Blocks overlapping time slots (<code class="font-mono">newStart &lt; existingEnd && newEnd &gt; existingStart</code>) on the same <code class="font-mono">lab_id</code> and <code class="font-mono">reservation_date</code>.</li>
+                        </ul>
+                    </div>
+
+                    <form id="reservation-form" class="p-5 space-y-4">
+                        <!-- FK: user_id (Linked to 3NF USERS table) -->
+                        <div class="hidden">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
+                                Requester (<code class="text-indigo-700">user_id</code> FK &rarr; <code class="text-slate-500">USERS</code>) *
+                            </label>
+                            <select id="userSelect" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                                <!-- Populated from 3NF USERS table -->
+                            </select>
+                        </div>
+
+                        <!-- FK: lab_id (Linked to 3NF LABORATORIES table) -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
+                                Computer Laboratory (<code class="text-indigo-700">lab_id</code> FK &rarr; <code class="text-slate-500">LABORATORIES</code>) *
+                            </label>
+                            <select id="labSelect" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                                <!-- Populated from 3NF LABORATORIES table -->
+                            </select>
+                        </div>
+
+                        <!-- Date & Time Fields -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1"><code class="text-slate-600">reservation_date</code> *</label>
+                                <input type="date" id="resDate" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1"><code class="text-slate-600">start_time</code> *</label>
+                                <select id="startTime" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1"><code class="text-slate-600">end_time</code> *</label>
+                                <select id="endTime" required class="w-full rounded-xl border border-slate-300 px-2.5 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none"></select>
+                            </div>
+                        </div>
+
+                        <!-- Purpose -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1"><code class="text-slate-600">purpose</code> (Activity / Subject) *</label>
+                            <input type="text" id="purpose" required placeholder="e.g., CPE 313 Database Normalization Lab Activity" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        </div>
+
+                        <button type="submit" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold py-2.5 px-4 rounded-xl shadow-sm transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Submit Reservation Request
+                        </button>
+                    </form>
+                </div>
+
+                <!-- RIGHT: FUNCTION 3 (Custodian Review & 3NF Joined Schedule Table) -->
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden flex flex-col">
+                    <div class="bg-slate-900 text-white px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="text-[11px] font-bold uppercase tracking-wider bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-full">Function 3</span>
+                                <span class="text-[11px] text-slate-300 font-mono">JOIN RESERVATIONS + USERS + LABORATORIES</span>
+                            </div>
+                            <h3 class="text-base font-bold mt-1.5">My Reservation Requests &amp; Live Status</h3>
+                        </div>
+                        <button id="reset-demo-btn" onclick="reset3NFDatabase()" class="text-xs font-semibold bg-slate-800 hover:bg-rose-700 text-slate-200 hover:text-white border border-slate-700 px-3 py-1.5 rounded-xl transition self-start sm:self-auto">
+                            <i class="fa-solid fa-rotate-left mr-1"></i>Reset 3NF Seed Data
+                        </button>
+                    </div>
+
+                    <!-- Search & Filter Bar -->
+                    <div class="p-3.5 bg-slate-50 border-b border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input type="text" id="searchInput" oninput="renderReservationsTable()" placeholder="Search user, purpose, ID..." class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                        <select id="filterLab" onchange="renderReservationsTable()" class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <option value="ALL">All Rooms</option>
+                        </select>
+                        <select id="filterStatus" onchange="renderReservationsTable()" class="px-3 py-1.5 text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-emerald-600 focus:outline-none">
+                            <option value="ALL">All Statuses</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Approved">Approved</option>
+                            <option value="Rejected">Rejected</option><option value="Cancelled">Cancelled</option>
+                        </select>
+                    </div>
+
+                    <!-- Joined 3NF Records Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 border-b border-slate-200 text-[11px] font-extrabold text-slate-600 uppercase">
+                                    <th class="py-2.5 px-4">PK / Requester (<code class="lowercase">user_id</code>)</th>
+                                    <th class="py-2.5 px-4">Room (<code class="lowercase">lab_id</code>)</th>
+                                    <th class="py-2.5 px-4">Date &amp; Time</th>
+                                    <th class="py-2.5 px-4">Status</th>
+                                    <th class="py-2.5 px-4 text-right">My Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reservations-tbody" class="divide-y divide-slate-100 text-xs sm:text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ========================================================================= -->
+        <!-- VIEW 2: CPE 313 FINAL PROJECT GUIDE & DIAGRAMS (SECTIONS 1 TO 5)          -->
+        <!-- ========================================================================= -->
+        </main>
+
+    <!-- ==================== OUTCOME A MODAL: SUCCESSFUL RESERVATION SCREEN ==================== -->
+    <div id="success-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-emerald-500 fade-in">
+            <div class="flex items-center gap-3 text-emerald-700 mb-3">
+                <div class="w-12 h-12 rounded-full bg-emerald-100 flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-700">Prototype Outcome A</span>
+                    <h3 class="text-lg font-extrabold text-slate-900">Reservation Request Confirmed</h3>
+                </div>
+            </div>
+            <p class="text-xs text-slate-600 mb-3">Validation passed: No schedule conflicts found in <code class="font-mono">RESERVATIONS</code>.</p>
+            <div id="success-details" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 text-xs text-emerald-950 space-y-1 mb-5"></div>
+            <div class="flex justify-end">
+                <button onclick="closeModal('success-modal')" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold px-5 py-2 rounded-xl text-sm transition">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== OUTCOME B MODAL: BLOCKED DOUBLE-BOOKING SCREEN ==================== -->
+    <div id="blocked-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border-2 border-rose-500 fade-in">
+            <div class="flex items-center gap-3 text-rose-600 mb-3">
+                <div class="w-12 h-12 rounded-full bg-rose-100 flex items-center justify-center text-2xl shrink-0">
+                    <i class="fa-solid fa-ban"></i>
+                </div>
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-600">Prototype Outcome B</span>
+                    <h3 class="text-lg font-extrabold text-slate-900">Action Blocked: Schedule Conflict</h3>
+                </div>
+            </div>
+            <p class="text-xs text-slate-600 mb-3" id="blocked-reason">This laboratory is already reserved during the selected hours.</p>
+            <div id="blocked-details" class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs text-rose-950 space-y-1 mb-5"></div>
+            <div class="flex justify-end">
+                <button onclick="closeModal('blocked-modal')" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-5 py-2 rounded-xl text-sm transition">
+                    Adjust Time or Room
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+
+    <!-- ==================== JAVASCRIPT: 3NF DATABASE & APPLICATION LOGIC ==================== -->
+    <script>
+        const STORAGE_KEY_3NF = 'ucu_cpe313_clrs_3nf_v1';
+
+        // Firebase shared database for the Instructor (Android) and Custodian (Desktop) pages.
+        const firebaseConfig = {
+            apiKey: "AIzaSyArwbELSLCLv4wvGMAantsPUGF5kxRZCHk",
+            authDomain: "reservation-system-q453.firebaseapp.com",
+            projectId: "reservation-system-q453",
+            storageBucket: "reservation-system-q453.firebasestorage.app",
+            messagingSenderId: "98307824944",
+            appId: "1:98307824944:web:417c3f8c59602acd757cf5",
+            measurementId: "G-24KNNE18PW"
+        };
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const firestore = firebase.firestore();
+        const sharedStateRef = firestore.collection('demo').doc('systemState');
+        let isReceivingRemoteUpdate = false;
+
+        function renderAllFromSharedData() {
+            if (typeof renderSelectorsAndLabs === 'function') renderSelectorsAndLabs();
+            if (typeof renderReservationsTable === 'function') renderReservationsTable();
+            if (typeof updateStatsAndInspector === 'function') updateStatsAndInspector();
+        }
+
+        async function initializeSharedDatabase() {
+            try {
+                const firstRead = await sharedStateRef.get();
+                if (!firstRead.exists) {
+                    // Only the first device creates the demo seed. Never reseed on every page load.
+                    await sharedStateRef.set(getInitial3NFDatabase());
+                }
+                sharedStateRef.onSnapshot(snapshot => {
+                    if (!snapshot.exists) return;
+                    isReceivingRemoteUpdate = true;
+                    db = snapshot.data();
+                    if (!Array.isArray(db.USERS)) db.USERS = [];
+                    if (!Array.isArray(db.LABORATORIES)) db.LABORATORIES = [];
+                    db.LABORATORIES = db.LABORATORIES.filter(lab => ['LAB-1','LAB-2','LAB-3'].includes(lab.lab_id));
+                    db.LABORATORIES.forEach((lab, i) => { lab.lab_name = `Lab${i + 1}`; lab.room_number = ''; });
+                    if (!Array.isArray(db.RESERVATIONS)) db.RESERVATIONS = [];
+                    db.LABORATORIES.forEach(lab => {
+                        if (typeof lab.working_pcs !== 'number') lab.working_pcs = lab.capacity;
+                        if (typeof lab.broken_pcs !== 'number') lab.broken_pcs = 0;
+                    });
+                    renderAllFromSharedData();
+                    isReceivingRemoteUpdate = false;
+                }, error => {
+                    console.error('Firestore listener error:', error);
+                    showToast('Hindi makuha ang shared data. Check Firestore Rules at internet.', 'error');
+                });
+            } catch (error) {
+                console.error('Firestore initialization error:', error);
+                showToast('Hindi makakonekta sa Firebase. Check ang Firestore Rules at internet.', 'error');
+            }
+        }
+
+        let activeRole = 'requester'; // Instructor-only portal
+
+        function getDemoDate(offsetDays = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offsetDays);
+            return d.toISOString().split('T')[0];
+        }
+
+        // Initial 3NF Normalized Database State (Matches Section 3 Data Dictionary & ERD)
+        function getInitial3NFDatabase() {
+            const today = getDemoDate(0);
+            return {
+                USERS: [
+                    { user_id: '2023-0412', full_name: 'Engr. Juan Dela Cruz', role: 'Instructor', department: 'BS Computer Engineering' },
+                    { user_id: '2023-0891', full_name: 'Engr. Angela Reyes', role: 'Instructor', department: 'BS Computer Engineering' },
+                    { user_id: 'FAC-108', full_name: 'Engr. Maria Santos', role: 'Faculty', department: 'BS Computer Engineering' },
+                    { user_id: 'CUST-01', full_name: 'Mark Villanueva', role: 'Lab Custodian', department: 'CpE Lab Office' }
+                ],
+                LABORATORIES: [
+                    { lab_id: 'LAB-1', lab_name: 'Lab1', room_number: '', capacity: 40, working_pcs: 40, broken_pcs: 0 },
+                    { lab_id: 'LAB-2', lab_name: 'Lab2', room_number: '', capacity: 35, working_pcs: 35, broken_pcs: 0 },
+                    { lab_id: 'LAB-3', lab_name: 'Lab3', room_number: '', capacity: 30, working_pcs: 30, broken_pcs: 0 }
+                ],
+                RESERVATIONS: [
+                    {
+                        reservation_id: 'RES-101',
+                        user_id: 'FAC-108',
+                        lab_id: 'LAB-1',
+                        reservation_date: today,
+                        start_time: '08:00',
+                        end_time: '10:00',
+                        purpose: 'CPE 313 Software Design Lecture & Demo',
+                        status: 'Approved',
+                        reviewed_by: 'CUST-01'
+                    },
+                    {
+                        reservation_id: 'RES-102',
+                        user_id: '2023-0891',
+                        lab_id: 'LAB-2',
+                        reservation_date: today,
+                        start_time: '10:00',
+                        end_time: '12:00',
+                        purpose: 'FPGA & Logic Gate Circuit Testing',
+                        status: 'Pending',
+                        reviewed_by: null
+                    }
+                ]
+            };
+        }
+
+        let db = getInitial3NFDatabase();
+
+        function load3NFDatabase() {
+            // Firestore is the source of truth; this function is retained for compatibility.
+            initializeSharedDatabase();
+        }
+
+        function save3NFDatabase() {
+            if (isReceivingRemoteUpdate) return;
+            updateStatsAndInspector();
+            sharedStateRef.set(db).catch(error => {
+                console.error('Firestore save error:', error);
+                showToast('Hindi na-save online. Check internet at Firestore Rules.', 'error');
+            });
+        }
+
+        // Security Control: Switch Active User Role (Role 1 vs Role 2)
+        function setActiveRole(role) {
+            activeRole = role;
+            const reqBtn = document.getElementById('role-requester-btn');
+            const custBtn = document.getElementById('role-custodian-btn');
+            const banner = document.getElementById('security-banner');
+            const title = document.getElementById('security-role-title');
+            const desc = document.getElementById('security-role-desc');
+
+            if (role === 'requester') {
+                reqBtn.className = 'px-3 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-950 shadow transition';
+                custBtn.className = 'px-3 py-1.5 rounded-lg font-semibold text-emerald-100 hover:bg-emerald-800 transition';
+                banner.className = 'bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                title.textContent = 'Current Session: Instructor Portal';
+                desc.innerHTML = 'You can submit reservations, track every request under the selected instructor, and reschedule or cancel your requests.';
+            } else {
+                custBtn.className = 'px-3 py-1.5 rounded-lg font-bold bg-amber-400 text-slate-950 shadow transition';
+                reqBtn.className = 'px-3 py-1.5 rounded-lg font-semibold text-emerald-100 hover:bg-emerald-800 transition';
+                banner.className = 'bg-emerald-50 border border-emerald-400 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                title.textContent = 'Current Session: User Role 2 — Lab Custodian (Reviewer / Admin)';
+                desc.innerHTML = 'Security Control Unlocked: Authenticated as <strong>CUST-01 (Mark Villanueva)</strong>. You can now Approve or Reject pending reservations.';
+            }
+            renderReservationsTable();
+        }
+
+        // Display and choose times in 12-hour AM/PM format; store HH:MM for conflict checking.
+        function formatTime12(value) {
+            if (!value) return '';
+            const [hh, mm] = value.split(':').map(Number);
+            const suffix = hh >= 12 ? 'PM' : 'AM';
+            const hour = hh % 12 || 12;
+            return `${hour}:${String(mm).padStart(2, '0')} ${suffix}`;
+        }
+
+        function populateTimeOptions() {
+            ['startTime', 'endTime'].forEach((id, index) => {
+                const el = document.getElementById(id);
+                if (!el || el.tagName !== 'SELECT' || el.options.length) return;
+                for (let minutes = 6 * 60; minutes <= 22 * 60; minutes += 30) {
+                    const hh = Math.floor(minutes / 60);
+                    const mm = minutes % 60;
+                    const value = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+                    el.add(new Option(formatTime12(value), value));
+                }
+                el.value = index === 0 ? '13:00' : '15:00';
+            });
+        }
+
+        function parseTime12(value) {
+            const match = String(value || '').trim().match(/^(1[0-2]|[1-9]):([0-5]\d)\s*(AM|PM)$/i);
+            if (!match) return null;
+            let hour = Number(match[1]) % 12;
+            if (match[3].toUpperCase() === 'PM') hour += 12;
+            return `${String(hour).padStart(2, '0')}:${match[2]}`;
+        }
+
+        // Function 2: Conflict Detection Engine
+        function checkSlotConflict(lab_id, reservation_date, start_time, end_time) {
+            return db.RESERVATIONS.find(r => {
+                if (r.status === 'Rejected' || r.status === 'Cancelled') return false;
+                if (r.lab_id !== lab_id || r.reservation_date !== reservation_date) return false;
+                return (start_time < r.end_time) && (end_time > r.start_time);
+            });
+        }
+
+        // Render Dropdowns & Laboratory Cards from 3NF Tables
+        function renderSelectorsAndLabs() {
+            populateTimeOptions();
+            const userSelect = document.getElementById('userSelect');
+            const labSelect = document.getElementById('labSelect');
+            const filterLab = document.getElementById('filterLab');
+            const labsGrid = document.getElementById('labs-grid');
+
+            const previouslySelectedUser = userSelect.value;
+            userSelect.innerHTML = '';
+            db.USERS.filter(u => u.user_id === '2023-0412').forEach(u => {
+                userSelect.add(new Option(`${u.user_id} — ${u.full_name} (${u.role})`, u.user_id));
+            });
+            if (previouslySelectedUser && [...userSelect.options].some(o => o.value === previouslySelectedUser)) {
+                userSelect.value = previouslySelectedUser;
+            }
+
+            labSelect.innerHTML = '';
+            filterLab.innerHTML = '<option value="ALL">All Rooms</option>';
+            labsGrid.innerHTML = '';
+
+            db.LABORATORIES.forEach(lab => {
+                labSelect.add(new Option(`${lab.lab_name} (${lab.capacity} PCs)`, lab.lab_id));
+                filterLab.add(new Option(lab.lab_name, lab.lab_id));
+
+                const activeCount = db.RESERVATIONS.filter(r => r.lab_id === lab.lab_id && r.status !== 'Rejected').length;
+                const card = document.createElement('div');
+                card.className = 'bg-white border border-slate-200 hover:border-emerald-500 rounded-xl p-4 shadow-xs cursor-pointer transition';
+                card.onclick = () => {
+                    document.getElementById('labSelect').value = lab.lab_id;
+                    showToast(`Selected ${lab.lab_name}`, 'info');
+                };
+                card.innerHTML = `
+                    <div class="flex items-center justify-between mb-1.5">
+                        <span class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">${lab.lab_name}</span>
+                        <span class="text-xs text-slate-500 font-semibold">${lab.capacity} PCs</span>
+                    </div>
+                    <h4 class="font-bold text-slate-900 text-sm">${lab.lab_name}</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">${activeCount} scheduled slot(s)</p>
+                    <div class="grid grid-cols-2 gap-2 mt-3">
+                        <div class="rounded-lg bg-emerald-50 border border-emerald-100 p-2">
+                            <p class="text-[11px] font-semibold text-emerald-700">Working PCs</p>
+                            <p class="text-lg font-extrabold text-emerald-800">${lab.working_pcs} <span class="text-xs font-medium">units</span></p>
+                        </div>
+                        <div class="rounded-lg bg-rose-50 border border-rose-100 p-2">
+                            <p class="text-[11px] font-semibold text-rose-700">Broken PCs</p>
+                            <p class="text-lg font-extrabold text-rose-800">${lab.broken_pcs} <span class="text-xs font-medium">units</span></p>
+                        </div>
+                    </div>
+                `;
+                labsGrid.appendChild(card);
+            });
+        }
+
+        // Render Joined 3NF Schedule Table
+        function renderReservationsTable() {
+            const tbody = document.getElementById('reservations-tbody');
+            const q = document.getElementById('searchInput').value.toLowerCase().trim();
+            const fLab = document.getElementById('filterLab').value;
+            const fStatus = document.getElementById('filterStatus').value;
+
+            const selectedInstructorId = '2023-0412';
+            const joined = db.RESERVATIONS.filter(res => res.user_id === selectedInstructorId).map(res => {
+                const user = db.USERS.find(u => u.user_id === res.user_id) || { full_name: res.user_id, role: 'Unknown' };
+                const lab = db.LABORATORIES.find(l => l.lab_id === res.lab_id) || { lab_name: res.lab_id };
+                return { ...res, user, lab };
+            }).filter(row => {
+                const matchLab = fLab === 'ALL' || row.lab_id === fLab;
+                const matchStatus = fStatus === 'ALL' || row.status === fStatus;
+                const matchQ = !q || row.reservation_id.toLowerCase().includes(q) || row.user.full_name.toLowerCase().includes(q) || row.purpose.toLowerCase().includes(q);
+                return matchLab && matchStatus && matchQ;
+            });
+
+            tbody.innerHTML = '';
+            if (joined.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-xs text-slate-400">No 3NF reservation records match your filter.</td></tr>`;
+                return;
+            }
+
+            joined.forEach(row => {
+                const badge = row.status === 'Approved'
+                    ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Approved</span>'
+                    : row.status === 'Pending'
+                    ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Pending</span>'
+                    : row.status === 'Cancelled' ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">Cancelled</span>' : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">Rejected</span>';
+
+                // Instructor can manage their own non-cancelled requests.
+                // Rescheduling sends the request back to Pending for custodian review.
+                let actionsHTML = '';
+                if (row.status !== 'Cancelled') {
+                    actionsHTML = `<div class="inline-flex items-center justify-end gap-1.5">
+                        <button onclick="rescheduleInstructorReservation('${row.reservation_id}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Reschedule</button>
+                        <button onclick="cancelInstructorReservation('${row.reservation_id}')" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Cancel</button>
+                    </div>`;
+                } else {
+                    actionsHTML = `<span class="text-[11px] text-slate-400 italic">No actions</span>`;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50';
+                tr.innerHTML = `
+                    <td class="py-3 px-4">
+                        <span class="font-mono text-[11px] font-bold text-indigo-700">${row.reservation_id}</span>
+                        <div class="font-bold text-slate-900 text-xs">${row.user.full_name}</div>
+                        <div class="text-[11px] text-slate-500">FK: ${row.user_id} (${row.user.role}) &bull; "${row.purpose}"</div>
+                    </td>
+                    <td class="py-3 px-4 text-xs">
+                        <span class="font-bold text-emerald-800">${row.lab.lab_name}</span>
+                    </td>
+                    <td class="py-3 px-4 text-xs whitespace-nowrap">
+                        <div class="font-semibold text-slate-800">${row.reservation_date}</div>
+                        <div class="text-slate-500">${formatTime12(row.start_time)} – ${formatTime12(row.end_time)}</div>
+                    </td>
+                    <td class="py-3 px-4 whitespace-nowrap">
+                        ${badge}
+                        ${row.reviewed_by ? `<div class="text-[10px] text-slate-400 mt-0.5">By: ${row.reviewed_by}</div>` : ''}
+                    </td>
+                    <td class="py-3 px-4 text-right whitespace-nowrap">${actionsHTML}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateStatsAndInspector() {
+            document.getElementById('stat-labs').textContent = db.LABORATORIES.length;
+            document.getElementById('stat-total').textContent = db.RESERVATIONS.length;
+            document.getElementById('stat-approved').textContent = db.RESERVATIONS.filter(r => r.status === 'Approved').length;
+            document.getElementById('stat-pending').textContent = db.RESERVATIONS.filter(r => r.status === 'Pending').length;
+        }
+
+        // The selected instructor ID determines which personal request history is shown.
+        document.getElementById('userSelect').addEventListener('change', renderReservationsTable);
+
+        // Form Submission Handler (Triggers Outcome A Success or Outcome B Blocked Modal)
+        document.getElementById('reservation-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const user_id = '2023-0412';
+            const lab_id = document.getElementById('labSelect').value;
+            const reservation_date = document.getElementById('resDate').value;
+            const start_time = document.getElementById('startTime').value;
+            const end_time = document.getElementById('endTime').value;
+            const purpose = document.getElementById('purpose').value.trim();
+
+            // Validation Rule 1: Time Order Check
+            if (start_time >= end_time) {
+                document.getElementById('blocked-reason').textContent = 'Validation Rule 1 Failed: end_time must be strictly later than start_time.';
+                document.getElementById('blocked-details').innerHTML = `<p><strong>Submitted Range:</strong> ${formatTime12(start_time)} to ${formatTime12(end_time)}</p>`;
+                openModal('blocked-modal');
+                return;
+            }
+
+            // Validation Rule 2: Anti-Double-Booking Conflict Check
+            const conflict = checkSlotConflict(lab_id, reservation_date, start_time, end_time);
+            if (conflict) {
+                const owner = db.USERS.find(u => u.user_id === conflict.user_id);
+                document.getElementById('blocked-reason').textContent = 'Validation Rule 2 Failed: Overlapping reservation detected for the same lab_id and reservation_date.';
+                document.getElementById('blocked-details').innerHTML = `
+                    <p><strong>Conflicting PK:</strong> ${conflict.reservation_id} (${conflict.status})</p>
+                    <p><strong>Laboratory:</strong> ${conflict.lab_id} on ${conflict.reservation_date}</p>
+                    <p><strong>Reserved Hours:</strong> ${formatTime12(conflict.start_time)} – ${formatTime12(conflict.end_time)}</p>
+                    <p><strong>Reserved By:</strong> ${owner ? owner.full_name : conflict.user_id}</p>
+                `;
+                openModal('blocked-modal');
+                return;
+            }
+
+            // Outcome A: Save new 3NF record
+            const newId = 'RES-' + Date.now();
+            const newRecord = {
+                reservation_id: newId,
+                user_id,
+                lab_id,
+                reservation_date,
+                start_time,
+                end_time,
+                purpose,
+                status: 'Pending',
+                reviewed_by: null
+            };
+
+            db.RESERVATIONS.push(newRecord);
+            save3NFDatabase();
+            renderSelectorsAndLabs();
+            renderReservationsTable();
+
+            document.getElementById('success-details').innerHTML = `
+                <p><strong>Generated PK (reservation_id):</strong> ${newId}</p>
+                <p><strong>Foreign Keys:</strong> user_id=${user_id}, lab_id=${lab_id}</p>
+                <p><strong>Schedule:</strong> ${reservation_date} (${formatTime12(start_time)} – ${formatTime12(end_time)})</p>
+                <p><strong>Status:</strong> Pending (Next Action: Switch to Role 2 Lab Custodian to Approve)</p>
+            `;
+            openModal('success-modal');
+        });
+
+
+        function cancelInstructorReservation(reservation_id) {
+            const selectedInstructorId = '2023-0412';
+            const rec = db.RESERVATIONS.find(r => r.reservation_id === reservation_id && r.user_id === selectedInstructorId);
+            if (!rec || rec.status === 'Cancelled') {
+                showToast('This request cannot be cancelled.', 'error'); return;
+            }
+            if (!confirm(`Cancel reservation ${reservation_id}?`)) return;
+            rec.status = 'Cancelled';
+            rec.reviewed_by = null;
+            save3NFDatabase(); renderSelectorsAndLabs(); renderReservationsTable();
+            showToast(`Reservation ${reservation_id} cancelled.`, 'success');
+        }
+
+        function rescheduleInstructorReservation(reservation_id) {
+            const selectedInstructorId = '2023-0412';
+            const rec = db.RESERVATIONS.find(r => r.reservation_id === reservation_id && r.user_id === selectedInstructorId);
+            if (!rec || rec.status === 'Cancelled') {
+                showToast('This request cannot be rescheduled.', 'error'); return;
+            }
+            const date = prompt('New reservation date (YYYY-MM-DD):', rec.reservation_date);
+            if (date === null || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return;
+            const startInput = prompt('New start time (e.g. 8:00 AM):', formatTime12(rec.start_time));
+            if (startInput === null) return;
+            const endInput = prompt('New end time (e.g. 10:00 AM):', formatTime12(rec.end_time));
+            if (endInput === null) return;
+            const start = parseTime12(startInput);
+            const end = parseTime12(endInput);
+            if (!start || !end) { showToast('Use 12-hour format, e.g. 8:00 AM or 1:30 PM.', 'error'); return; }
+            if (start >= end) { showToast('End time must be later than start time.', 'error'); return; }
+            const conflict = db.RESERVATIONS.find(r => r.reservation_id !== reservation_id &&
+                r.status !== 'Rejected' && r.status !== 'Cancelled' &&
+                r.lab_id === rec.lab_id && r.reservation_date === date &&
+                start < r.end_time && end > r.start_time);
+            if (conflict) { showToast(`Conflict with ${conflict.reservation_id}. Choose another time.`, 'error'); return; }
+            rec.reservation_date = date; rec.start_time = start; rec.end_time = end;
+            rec.status = 'Pending'; rec.reviewed_by = null;
+            save3NFDatabase(); renderSelectorsAndLabs(); renderReservationsTable();
+            showToast('Rescheduled. Your updated request is pending custodian approval.', 'success');
+        }
+
+        // Function 3: Custodian Approval / Rejection Action
+        function custodianReview(reservation_id, decision) {
+            if (activeRole !== 'custodian') {
+                showToast('Access Denied: Switch to Role 2 (Lab Custodian) first.', 'error');
+                return;
+            }
+            const rec = db.RESERVATIONS.find(r => r.reservation_id === reservation_id);
+            if (rec) {
+                rec.status = decision;
+                rec.reviewed_by = 'CUST-01';
+                save3NFDatabase();
+                renderSelectorsAndLabs();
+                renderReservationsTable();
+                showToast(`Reservation ${reservation_id} marked as ${decision} by CUST-01.`, 'success');
+            }
+        }
+
+        // One-Click Demo Helpers for Live Classroom Presentation
+        function prefillDemoSuccess() {
+            document.getElementById('userSelect').value = '2023-0412';
+            document.getElementById('labSelect').value = 'LAB-1';
+            document.getElementById('resDate').value = getDemoDate(0);
+            document.getElementById('startTime').value = '13:00';
+            document.getElementById('endTime').value = '15:00';
+            document.getElementById('purpose').value = 'CPE 313 Prototype Live Demo';
+            showToast('Filled Valid Case (LAB-1 at 13:00–15:00). Click Submit!', 'info');
+        }
+
+        function prefillDemoBlocked() {
+            document.getElementById('userSelect').value = '2023-0412';
+            document.getElementById('labSelect').value = 'LAB-1';
+            document.getElementById('resDate').value = getDemoDate(0);
+            document.getElementById('startTime').value = '08:30';
+            document.getElementById('endTime').value = '09:30';
+            document.getElementById('purpose').value = 'Conflicting Slot Test Case';
+            showToast('Filled Conflict Case (Overlaps RES-101 08:00–10:00). Click Submit!', 'info');
+        }
+
+        function reset3NFDatabase() {
+            db = getInitial3NFDatabase();
+            save3NFDatabase();
+            renderSelectorsAndLabs();
+            renderReservationsTable();
+            showToast('3NF Database restored to clean presentation seed records.', 'success');
+        }
+
+        function switchTab(tab) {
+            if (tab !== 'prototype') return;
+            const view = document.getElementById('view-prototype');
+            const button = document.getElementById('tab-prototype');
+            if (!view || !button) return;
+            view.classList.remove('hidden');
+            button.className = 'px-3.5 py-1.5 rounded-lg font-bold bg-emerald-600 text-white shadow transition';
+            view.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const bg = type === 'success' ? 'bg-emerald-700' : type === 'error' ? 'bg-rose-600' : 'bg-slate-800';
+            el.className = `${bg} text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold pointer-events-auto fade-in`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3000);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('resDate').value = getDemoDate(0);
+            initializeSharedDatabase();
+        });
+    </script>
+</body>
+</html>
